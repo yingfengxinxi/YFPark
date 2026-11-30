@@ -1,0 +1,3 @@
+cn.sdyingfeng.yfpark.framework.mq.redis.config.YFParkRedisMQProducerAutoConfiguration
+cn.sdyingfeng.yfpark.framework.mq.redis.config.YFParkRedisMQConsumerAutoConfiguration
+cn.sdyingfeng.yfpark.framework.mq.rabbitmq.config.YFParkRabbitMQAutoConfiguration

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.sdyingfeng.yfpark.module.bus.dal.mysql.village.BuildMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        智慧园区
+     -->
+
+    <select id="getByVillageTypeBuildList" resultType="cn.sdyingfeng.yfpark.module.bus.controller.admin.village.vo.BuildRespVO">
+        SELECT b.*
+        FROM village a
+        LEFT JOIN village_build b on a.id = b.village_id
+        WHERE
+         a.deleted = 0
+        and b.deleted = 0
+        and b.`status` = '1'
+        <if test="type!=null and type !=''">
+            AND a.type = #{type}
+        </if>
+        <if test="villageId!=null">
+            and a.id=#{villageId}
+        </if>
+        <if test="id!=null">
+            and b.id=#{id}
+        </if>
+
+    </select>
+</mapper>

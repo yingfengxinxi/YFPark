@@ -1,0 +1,306 @@
+/* 大屏全局样式：字体、配色变量、基础重置与通用动效 */
+@font-face {
+  font-family: 'YouSheBiaoTiHei';
+  src: url('../fonts/YOUSHEBIAOTIHEI.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PangmenZhengdao';
+  src: url('../fonts/PANGMENZHENGDAOBIAOTITIMIANFEIBAN-2.TTF') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  --cyan: #4be1ff;
+  --cyan-soft: rgba(75, 225, 255, 0.55);
+  --blue: #2f8fff;
+  --text-main: #dcefff;
+  --text-sub: #8db4d1;
+  --panel-bg: linear-gradient(180deg, rgba(150, 215, 255, 0.08) 0%, rgba(80, 150, 210, 0.03) 38%, rgba(4, 18, 33, 0.48) 100%);
+  --panel-border: rgba(80, 180, 240, 0.3);
+  --font-title: 'YouSheBiaoTiHei', 'Microsoft YaHei', sans-serif;
+  --font-number: 'PangmenZhengdao', 'Microsoft YaHei', sans-serif;
+  /* 设计稿基准尺寸：整体由 App.vue 等比缩放适配屏幕 */
+  --header-h: 90px;
+  --footer-h: 84px;
+  --gap: 16px;
+  /* 字号系数：大屏放大时由 App.vue 略微调大（布局、组件尺寸不变） */
+  --fs: 1;
+  /* 画布宽度：由 App.vue 写入，供全屏扫光动画取位移距离 */
+  --canvas-w: 1920px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #010a12;
+}
+
+body {
+  color: var(--text-main);
+  font-family: 'Microsoft YaHei', 'PingFang SC', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+ul,
+li {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 通用面板容器：毛玻璃 + 圆角 */
+.base-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 16px 12px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(150, 215, 255, 0.08) 0%, rgba(80, 150, 210, 0.03) 38%, rgba(4, 18, 33, 0.48) 100%);
+  border: 1px solid rgba(140, 205, 245, 0.2);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(200, 240, 255, 0.2), inset 0 0 40px rgba(40, 140, 210, 0.14),
+    0 14px 34px rgba(0, 0, 0, 0.36);
+  -webkit-backdrop-filter: blur(7px) saturate(150%);
+  backdrop-filter: blur(7px) saturate(150%);
+  transition: border-color 0.35s, box-shadow 0.35s;
+}
+
+.base-panel:hover {
+  border-color: rgba(150, 225, 255, 0.5);
+  box-shadow: inset 0 1px 0 rgba(210, 245, 255, 0.26), inset 0 0 46px rgba(40, 150, 220, 0.2),
+    0 16px 38px rgba(0, 0, 0, 0.42), 0 0 28px rgba(75, 225, 255, 0.14);
+}
+
+/* 顶部冷光 + 斜向流光，增强面板层次 */
+.base-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 78% at 50% -12%, rgba(75, 225, 255, 0.16), transparent 64%);
+  animation: moduleGlow 7s ease-in-out infinite;
+}
+
+.base-panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -180px;
+  width: 130px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(170, 235, 255, 0.1), transparent);
+  transform: skewX(-18deg);
+  animation: panelSheen 8s ease-in-out infinite;
+}
+
+.panel-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  flex-shrink: 0;
+  gap: 9px;
+  background: linear-gradient(90deg, rgba(110, 190, 240, 0.16), rgba(80, 160, 220, 0.03) 62%, rgba(50, 160, 240, 0));
+  border-bottom: 1px solid rgba(130, 200, 245, 0.16);
+  margin: 0 -16px 12px;
+  padding: 0 16px;
+  border-radius: 13px 13px 0 0;
+}
+
+/* 标题栏底部流动光带：用 transform 位移替代 left，避免逐帧布局 */
+.panel-header::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 42%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  animation: headerSweep 5s linear infinite;
+}
+
+.panel-header .mark {
+  width: 7px;
+  height: 7px;
+  background: var(--cyan);
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px var(--cyan), 0 0 16px rgba(75, 225, 255, 0.6);
+}
+
+.panel-header h3 {
+  font-family: var(--font-title);
+  font-size: calc(20px * var(--fs));
+  font-weight: normal;
+  letter-spacing: 3px;
+  background: linear-gradient(180deg, #ffffff 15%, #b6f1ff 62%, #59c8ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgba(75, 225, 255, 0.45));
+}
+
+.panel-header .sub {
+  margin-left: auto;
+  font-size: calc(12px * var(--fs));
+  letter-spacing: 1.5px;
+  color: var(--text-sub);
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 数字通用样式 */
+.num {
+  font-family: var(--font-number);
+  color: var(--cyan);
+  text-shadow: 0 0 14px rgba(75, 225, 255, 0.55);
+}
+
+/* 光点呼吸动效 */
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(900%);
+  }
+}
+
+/* 面板斜向流光 */
+@keyframes panelSheen {
+  0%,
+  62% {
+    left: -180px;
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    left: 110%;
+    opacity: 0;
+  }
+}
+
+/* 标题栏光带横向移动：宽度为父级 42%，-100% 起点 / 238.1% 终点等价原 left 位移 */
+@keyframes headerSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(238.1%);
+  }
+}
+
+/* 背景氛围光缓慢明暗 */
+@keyframes ambientPulse {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* 背景网格缓慢漂移：用 transform 替代 background-position，避免每帧整屏重绘 */
+@keyframes gridMove {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(80px, 80px, 0);
+  }
+}
+
+/* 全屏扫光横向移动：位移动画，距离取当前画布宽度 */
+@keyframes beamMove {
+  0% {
+    transform: translate3d(-220px, 0, 0);
+  }
+  100% {
+    transform: translate3d(var(--canvas-w, 1920px), 0, 0);
+  }
+}
+
+/* 地图雷达旋转 */
+@keyframes radarSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* 地图扫描线下移 */
+@keyframes mapScan {
+  0% {
+    top: -140px;
+  }
+  100% {
+    top: 100%;
+  }
+}
+
+/* 模块入场：上浮淡入 */
+@keyframes moduleIn {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 模块轻微呼吸光 */
+@keyframes moduleGlow {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}

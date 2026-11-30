@@ -1,0 +1,54 @@
+/*
+ * +----------------------------------------------------------------------
+ * | 萤丰智慧园区 -- 赋能园区发展，助力企业数字化转型。
+ * +----------------------------------------------------------------------
+ * | Copyright (c) 2021-2026 山东萤丰信息技术有限公司 All rights reserved.
+ * +----------------------------------------------------------------------
+ * | Author: YFPark Team (https://sdyingfeng.com)
+ * +----------------------------------------------------------------------
+ */
+
+package cn.sdyingfeng.yfpark.module.crm.controller.admin.customer;
+
+import cn.sdyingfeng.yfpark.framework.common.pojo.CommonResult;
+import cn.sdyingfeng.yfpark.framework.common.util.object.BeanUtils;
+import cn.sdyingfeng.yfpark.module.crm.controller.admin.customer.vo.poolconfig.CrmCustomerPoolConfigRespVO;
+import cn.sdyingfeng.yfpark.module.crm.controller.admin.customer.vo.poolconfig.CrmCustomerPoolConfigSaveReqVO;
+import cn.sdyingfeng.yfpark.module.crm.dal.dataobject.customer.CrmCustomerPoolConfigDO;
+import cn.sdyingfeng.yfpark.module.crm.service.customer.CrmCustomerPoolConfigService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import static cn.sdyingfeng.yfpark.framework.common.pojo.CommonResult.success;
+
+@Tag(name = "管理后台 - CRM 客户公海配置")
+@RestController
+@RequestMapping("/crm/customer-pool-config")
+@Validated
+public class CrmCustomerPoolConfigController {
+
+    @Resource
+    private CrmCustomerPoolConfigService customerPoolConfigService;
+
+    @GetMapping("/get")
+    @Operation(summary = "获取客户公海规则设置")
+    @PreAuthorize("@ss.hasPermission('crm:customer-pool-config:query')")
+    public CommonResult<CrmCustomerPoolConfigRespVO> getCustomerPoolConfig() {
+        CrmCustomerPoolConfigDO poolConfig = customerPoolConfigService.getCustomerPoolConfig();
+        return success(BeanUtils.toBean(poolConfig, CrmCustomerPoolConfigRespVO.class));
+    }
+
+    @PutMapping("/save")
+    @Operation(summary = "更新客户公海规则设置")
+    @PreAuthorize("@ss.hasPermission('crm:customer-pool-config:update')")
+    public CommonResult<Boolean> saveCustomerPoolConfig(@Valid @RequestBody CrmCustomerPoolConfigSaveReqVO updateReqVO) {
+        customerPoolConfigService.saveCustomerPoolConfig(updateReqVO);
+        return success(true);
+    }
+
+}

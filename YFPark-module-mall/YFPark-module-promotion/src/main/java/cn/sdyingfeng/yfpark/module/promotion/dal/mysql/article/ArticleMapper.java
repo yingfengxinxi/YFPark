@@ -1,0 +1,66 @@
+/*
+ * +----------------------------------------------------------------------
+ * | 萤丰智慧园区 -- 赋能园区发展，助力企业数字化转型。
+ * +----------------------------------------------------------------------
+ * | Copyright (c) 2021-2026 山东萤丰信息技术有限公司 All rights reserved.
+ * +----------------------------------------------------------------------
+ * | Author: YFPark Team (https://sdyingfeng.com)
+ * +----------------------------------------------------------------------
+ */
+
+package cn.sdyingfeng.yfpark.module.promotion.dal.mysql.article;
+
+import cn.sdyingfeng.yfpark.framework.common.pojo.PageResult;
+import cn.sdyingfeng.yfpark.framework.mybatis.core.mapper.BaseMapperX;
+import cn.sdyingfeng.yfpark.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.sdyingfeng.yfpark.module.promotion.controller.admin.article.vo.article.ArticlePageReqVO;
+import cn.sdyingfeng.yfpark.module.promotion.controller.app.article.vo.article.AppArticlePageReqVO;
+import cn.sdyingfeng.yfpark.module.promotion.dal.dataobject.article.ArticleDO;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
+
+/**
+ * 文章管理 Mapper
+ *
+ * @author YFPark
+ */
+@Mapper
+public interface ArticleMapper extends BaseMapperX<ArticleDO> {
+
+    default PageResult<ArticleDO> selectPage(ArticlePageReqVO reqVO) {
+        return selectPage(reqVO, new LambdaQueryWrapperX<ArticleDO>()
+                .eqIfPresent(ArticleDO::getCategoryId, reqVO.getCategoryId())
+                .eqIfPresent(ArticleDO::getTitle, reqVO.getTitle())
+                .eqIfPresent(ArticleDO::getAuthor, reqVO.getAuthor())
+                .eqIfPresent(ArticleDO::getStatus, reqVO.getStatus())
+                .eqIfPresent(ArticleDO::getSpuId, reqVO.getSpuId())
+                .eqIfPresent(ArticleDO::getRecommendHot, reqVO.getRecommendHot())
+                .eqIfPresent(ArticleDO::getRecommendBanner, reqVO.getRecommendBanner())
+                .betweenIfPresent(ArticleDO::getCreateTime, reqVO.getCreateTime())
+                .orderByDesc(ArticleDO::getId));
+    }
+
+    default List<ArticleDO> selectList(Boolean recommendHot, Boolean recommendBanner) {
+        return selectList(new LambdaQueryWrapperX<ArticleDO>()
+                .eqIfPresent(ArticleDO::getRecommendHot, recommendHot)
+                .eqIfPresent(ArticleDO::getRecommendBanner, recommendBanner));
+    }
+
+    default List<ArticleDO> selectListByTitle(String title) {
+        return selectList(ArticleDO::getTitle, title);
+    }
+
+    default PageResult<ArticleDO> selectPage(AppArticlePageReqVO pageReqVO) {
+        return selectPage(pageReqVO, new LambdaQueryWrapperX<ArticleDO>()
+                .eqIfPresent(ArticleDO::getCategoryId, pageReqVO.getCategoryId()));
+    }
+
+    default void updateBrowseCount(Long id) {
+        update(null, new LambdaUpdateWrapper<ArticleDO>()
+                .eq(ArticleDO::getId, id)
+                .setSql("browse_count = browse_count + 1"));
+    }
+
+}

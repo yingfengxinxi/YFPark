@@ -1,0 +1,2 @@
+cn.sdyingfeng.yfpark.framework.quartz.config.YFParkQuartzAutoConfiguration
+cn.sdyingfeng.yfpark.framework.quartz.config.YFParkAsyncAutoConfiguration

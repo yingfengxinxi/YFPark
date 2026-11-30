@@ -1,0 +1,46 @@
+/*
+ * +----------------------------------------------------------------------
+ * | 萤丰智慧园区 -- 赋能园区发展，助力企业数字化转型。
+ * +----------------------------------------------------------------------
+ * | Copyright (c) 2021-2026 山东萤丰信息技术有限公司 All rights reserved.
+ * +----------------------------------------------------------------------
+ * | Author: YFPark Team (https://sdyingfeng.com)
+ * +----------------------------------------------------------------------
+ */
+
+package cn.sdyingfeng.yfpark.module.pay.dal.redis;
+
+/**
+ * 支付 Redis Key 枚举类
+ *
+ * @author YFPark
+ */
+public interface RedisKeyConstants {
+
+    /**
+     * 通知任务的分布式锁
+     *
+     * KEY 格式：pay_notify:lock:%d // 参数来自 DefaultLockKeyBuilder 类
+     * VALUE 数据格式：HASH // RLock.class：Redisson 的 Lock 锁，使用 Hash 数据结构
+     * 过期时间：不固定
+     */
+    String PAY_NOTIFY_LOCK = "pay_notify:lock:%d";
+
+    /**
+     * 支付钱包的分布式锁
+     *
+     * KEY 格式：pay_wallet:lock:%d
+     * VALUE 数据格式：HASH // RLock.class：Redisson 的 Lock 锁，使用 Hash 数据结构
+     * 过期时间：不固定
+     */
+    String PAY_WALLET_LOCK = "pay_wallet:lock:%d";
+
+    /**
+     * 支付序号的缓存
+     *
+     * KEY 格式：pay_no:{prefix}
+     * VALUE 数据格式：编号自增
+     */
+    String PAY_NO = "pay_no:";
+
+}

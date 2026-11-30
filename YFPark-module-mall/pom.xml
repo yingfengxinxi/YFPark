@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>YFPark</artifactId>
+        <groupId>cn.sdyingfeng.yfpark</groupId>
+        <version>${revision}</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>YFPark-module-mall</artifactId>
+    <packaging>pom</packaging>
+
+    <name>${project.artifactId}</name>
+
+    <description>
+        商城大模块，由 product 商品、promotion 营销、trade 交易、statistics 统计等组成
+    </description>
+    <modules>
+        <module>YFPark-module-product</module>
+        <module>YFPark-module-promotion</module>
+        <module>YFPark-module-trade</module>
+        <module>YFPark-module-statistics</module>
+        <!--
+            特殊：为什么会有 YFPark-module-trade-api 呢？
+                YFPark-module-promotion 和 YFPark-module-trade 之间相互循环依赖，所以抽出 YFPark-module-trade-api 模块，这样：
+                1. YFPark-module-promotion 依赖 YFPark-module-trade-api
+                2. YFPark-module-trade 依赖 YFPark-module-promotion
+            从而不存在相互（循环）依赖，即 YFPark-module-trade => YFPark-module-promotion => YFPark-module-trade-api
+         -->
+        <module>YFPark-module-trade-api</module>
+    </modules>
+
+</project>

@@ -1,0 +1,383 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.sdyingfeng.yfpark.module.bus.dal.mysql.village.RoomMapper">
+
+    <!--
+        一般情况下，尽可能使用 Mapper 进行 CRUD 增删改查即可。
+        无法满足的场景，例如说多表关联查询，才使用 XML 编写 SQL。
+        代码生成器暂时只生成 Mapper XML 文件本身，更多推荐 MybatisX 快速开发插件来生成查询。
+        智慧园区
+     -->
+
+    <resultMap id="vacancyDayRoomMap"
+               type="cn.sdyingfeng.yfpark.module.bus.dal.dataobject.dataLargeScreen.rentControlManagement.VacancyDayRoomDO">
+        <id column="id" property="id"/>
+        <result column="room_name" property="roomName"/>
+        <result column="create_time" property="createTime"/>
+        <result column="lease_end" property="leaseEnd"/>
+        <result column="room_status" property="roomStatus"/>
+        <result column="rental_area" property="rentalArea"/>
+        <result column="vacancy_days" property="vacancyDays"/>
+    </resultMap>
+    <select id="getByIdsVillageList" resultType="com.alibaba.fastjson.JSONObject">
+        SELECT
+        *
+        FROM
+        (
+        SELECT DISTINCT
+        a.village_id AS "villageId",
+        b.`name` AS "villageName",
+        a.build_id AS "buildId",
+        c.build_name AS "buildName"
+        FROM
+        village_room a
+        LEFT JOIN village b ON a.village_id = b.id
+        LEFT JOIN village_build c ON c.id = a.build_id
+        WHERE
+        a.id IN
+        <foreach collection="roomIds" item="roomId" open="(" separator="," close=")">
+            #{roomId}
+        </foreach>
+        ) a
+        WHERE
+        a.villageId != ''
+        AND a.villageId IS NOT NULL
+    </select>
+    <select id="getVacancyDayTopFive" resultMap="vacancyDayRoomMap">
+        SELECT
+        id,
+        room_status,
+        lease_end,
+        create_time,
+        tenant_id,
+        build_id,
+        total_vacant_duration,
+        vacant_start_time,
+        roomName as room_name,
+        rental_area,
+        DATEDIFF(CURDATE(), vacant_start_time) AS vacancy_days
+        FROM
+        view_room_name
+        WHERE
+        vacant_start_time IS NOT NULL
+        AND build_id IN
+        <foreach collection="buildIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND vacant_start_time &lt;= CURDATE()
+        ORDER BY
+        vacancy_days DESC
+        LIMIT #{top};
+    </select>
+    <select id="getVacancyDays"
+            resultType="cn.sdyingfeng.yfpark.module.bus.dal.dataobject.village.RoomVacancyDaysDO">
+        SELECT
+        a.id,a.roomName,DATEDIFF(
+        NOW(),
+        COALESCE ( a.lease_end, a.create_time )) as vacancyDays
+        FROM
+        view_room_name a
+        WHERE
+        a.room_status = 10
+        <if test="buildIds != null and !buildIds.isEmpty">
+            and build_id in
+            <foreach collection="buildIds" item="buildId" open="(" separator="," close=")">
+                #{buildId}
+            </foreach>
+        </if>
+        ORDER BY
+        DATEDIFF(
+        NOW(),
+        COALESCE ( a.lease_end, a.create_time )) DESC
+        limit 10
+    </select>
+    <select id="distributionOfResourceHouseTypes"
+            resultType="cn.sdyingfeng.yfpark.module.bus.dal.dataobject.village.DistributionOfResourceHouseTypesDO">
+        SELECT ranges.area_range AS area_range,
+               COUNT(r.id)       AS room_count
+        FROM (SELECT '0-100（含）' AS area_range,
+                     0           AS min_val,
+                     100         AS max_val
+              UNION ALL
+              SELECT '100-200（含）',
+                     100.01,
+                     200
+              UNION ALL
+              SELECT '200-300（含）',
+                     200.01,
+                     300
+              UNION ALL
+              SELECT '300-400（含）',
+                     300.01,
+                     400
+              UNION ALL
+              SELECT '400-500（含）',
+                     400.01,
+                     500
+              UNION ALL
+              SELECT '500-700（含）',
+                     500.01,
+                     700
+              UNION ALL
+              SELECT '700-900（含）',
+                     700.01,
+                     900
+              UNION ALL
+              SELECT '900-1100（含）',
+                     900.01,
+                     1100
+              UNION ALL
+              SELECT '1100-1300（含）',
+                     1100.01,
+                     1300
+              UNION ALL
+              SELECT '1300以上',
+                     1300.01,
+                     NULL) AS ranges
+                 LEFT JOIN village_room r ON ranges.area_range =
+                                             CASE
+
+                                                 WHEN r.rental_area BETWEEN ranges.min_val
+                                                     AND ranges.max_val THEN
+                                                     ranges.area_range
+                                                 WHEN ranges.area_range = '1300以上'
+                                                     AND r.rental_area > 1300 THEN
+                                                     '1300以上'
+                                                 END
+            AND r.deleted = 0
+            AND r.rental_area IS NOT NULL
+            AND r.rental_area >= 0
+        GROUP BY ranges.area_range,
+                 ranges.min_val
+        ORDER BY ranges.min_val;
+    </select>
+    <select id="accumulatedVacantAreaRanking"
+            resultType="cn.sdyingfeng.yfpark.module.bus.controller.admin.overview.vo.PieChartVO">
+        SELECT roomName as name,
+        FLOOR(
+        (total_vacant_duration +
+        IF(room_status = 10,
+        TIMESTAMPDIFF(SECOND, COALESCE(vacant_start_time, create_time), NOW()),
+        0
+        )) / 86400.0
+        ) AS `value`
+        FROM view_room_name
+        <if test="buildIds != null and !buildIds.isEmpty">
+            where build_id in
+            <foreach collection="buildIds" item="buildId" open="(" separator="," close=")">
+                #{buildId}
+            </foreach>
+        </if>
+        HAVING `value` > 0
+        ORDER BY `value` DESC LIMIT 10;
+    </select>
+    <select id="propertyLabelAnalysis"
+            resultType="cn.sdyingfeng.yfpark.module.bus.controller.admin.overview.vo.PieChartVO">
+        SELECT
+        th.name AS `name`,
+        COUNT(*) AS `value`
+        FROM (
+        SELECT 0 AS n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4
+        UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9
+        UNION SELECT 10 UNION SELECT 11 UNION SELECT 12 UNION SELECT 13 UNION SELECT 14
+        UNION SELECT 15 UNION SELECT 16 UNION SELECT 17 UNION SELECT 18 UNION SELECT 19
+        ) numbers
+        JOIN village_room vr
+        ON vr.tag_id_arr IS NOT NULL
+        AND vr.tag_id_arr != '[]'  <!-- 检查空数组 -->
+        AND vr.tag_id_arr != ''    <!-- 检查空字符串 -->
+        AND JSON_VALID(vr.tag_id_arr)  <!-- 验证JSON格式 -->
+        JOIN tag_house th
+        ON th.id = CAST(
+        JSON_UNQUOTE(
+        JSON_EXTRACT(
+        vr.tag_id_arr,
+        CONCAT('$[', numbers.n, ']')
+        )
+        ) AS UNSIGNED
+        )
+        WHERE
+        numbers.n &lt; JSON_LENGTH(vr.tag_id_arr)  <!-- 确保索引有效 -->
+        <if test="buildIds != null and !buildIds.isEmpty">
+            AND build_id in
+            <foreach collection="buildIds" item="buildId" open="(" separator="," close=")">
+                #{buildId}
+            </foreach>
+        </if>
+        GROUP BY th.id, th.name
+        ORDER BY `value` DESC;
+    </select>
+    <select id="rankingOfCirculationEfficiency"
+            resultType="cn.sdyingfeng.yfpark.module.bus.controller.admin.overview.vo.PieChartVO">
+        SELECT
+        roomName as name,
+        DATEDIFF(
+        NOW(),
+        COALESCE ( lease_end, create_time )) / COALESCE ( NULLIF( ( SELECT AVG( DATEDIFF( NOW(), COALESCE ( lease_end,
+        create_time ))) FROM village_room WHERE room_status = 10 ), 0 ), 1 ) AS `value`
+        FROM
+        view_room_name
+        WHERE
+        room_status = 10
+        <if test="buildIds != null and !buildIds.isEmpty">
+            and build_id in
+            <foreach collection="buildIds" item="buildId" open="(" separator="," close=")">
+                #{buildId}
+            </foreach>
+        </if>
+        ORDER BY
+        `value` DESC LIMIT 10;
+    </select>
+    <select id="analysisOfVacancyDays"
+            resultType="cn.sdyingfeng.yfpark.module.bus.controller.admin.overview.vo.PieChartVO">
+        SELECT COALESCE
+               (rental_area, 0)                       AS `name`,
+               DATEDIFF(CURDATE(), vacant_start_time) AS `value`
+        FROM `village_room`
+        WHERE deleted = 0
+          AND NOT ISNULL(vacant_start_time)
+        HAVING NOT ISNULL(
+                `value`)
+    </select>
+    <select id="roomDecorationDistributionAnalysis"
+            resultType="cn.sdyingfeng.yfpark.module.bus.controller.admin.overview.vo.PieChartVO">
+        SELECT COALESCE(decoration, '未知') as `name`,
+               SUM(rental_area)             as `value`
+        FROM `village_room`
+        WHERE deleted = 0
+        GROUP BY decoration
+    </select>
+    <select id="roomAreaStatistics" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(rental_area),0) FROM `village_room`
+        where deleted = 0
+        <if test="roomStatus != null">
+            and room_status = #{roomStatus}
+        </if>
+        <if test="invitationStatus != null">
+            and invitation_status = #{invitationStatus}
+        </if>
+    </select>
+
+    <select id="getByRoomIdInfoList" resultType="com.alibaba.fastjson.JSONObject">
+        SELECT
+        id,
+        village_name,
+        village_id,
+        build_name,
+        build_id,
+        layer_name,
+        layer_id,
+        room_name,
+        roomName,
+        roomName1
+        FROM
+        view_room_name a
+        WHERE
+        a.id in
+        <foreach collection="roomIds.split(',')" item="roomId" open="(" separator="," close=")">
+            #{roomId}
+        </foreach>
+    </select>
+    <select id="totalArea" resultType="java.math.BigDecimal">
+        select sum(rental_area)
+        from village_room
+        where deleted = 0
+        <if test="roomIds != null and !roomIds.isEmpty()">
+            and id in
+            <foreach collection="roomIds" item="roomId" open="(" separator="," close=")">
+                #{roomId}
+            </foreach>
+        </if>
+    </select>
+
+
+    <select id="getRoomListByVillageIds"
+            resultType="cn.sdyingfeng.yfpark.module.bus.controller.admin.village.vo.RoomRespVO">
+        SELECT
+        b.*
+        FROM
+        village a
+        LEFT JOIN village_room b ON a.id = b.village_id
+        WHERE
+        1 = 1
+        <if test="villageIds!=null and villageIds.size()>0 ">
+            AND a.id in
+            <foreach collection="villageIds" item="villageId" open="(" separator="," close=")">
+                #{villageId}
+            </foreach>
+        </if>
+        AND a.deleted = 0
+        AND b.deleted =0
+    </select>
+
+
+    <select id="getResourceListPage" resultType="cn.sdyingfeng.yfpark.module.bus.controller.admin.village.vo.RoomRespVO">
+        SELECT
+        CONCAT(a.village_name,'/',a.build_name,'/',a.layer_name,'/',a.room_name) as "roomName",
+        a.id,
+        a.room_status as "roomStatus",
+        a.is_lock as "isLock"
+        FROM
+        view_room_name a
+        <where>
+            <if test="param.type !=null and param.type !=''">
+                AND a.type=#{param.type}
+            </if>
+            <if test="param.villageId !=null">
+                AND a.village_id=#{param.villageId}
+            </if>
+            <if test="param.buildId !=null">
+                AND a.build_id=#{param.buildId}
+            </if>
+            <if test="param.buildIdList !=null and param.buildIdList.size()>0">
+                AND a.build_id in
+                <foreach collection="param.buildIdList" item="buildId" open="(" separator="," close=")">
+                    #{buildId}
+                </foreach>
+
+            </if>
+
+            <if test="param.roomName !=null and param.roomName !=''">
+                AND a.room_name like CONCAT('%',#{param.roomName},'%')
+            </if>
+            <if test="param.invitationStatus !=null and param.invitationStatus !=''">
+                AND a.invitation_status like CONCAT('%',#{param.invitationStatus},'%')
+            </if>
+            <if test="param.tagIdArr !=null and param.tagIdArr !=''">
+                AND REGEXP_LIKE(a.tag_id_arr, '(^|,)'+#{param.tagIdArr} + '($|,)')
+            </if>
+        </where>
+        ORDER BY a.id DESC
+    </select>
+    <select id="countGroupByBuildIds"
+            resultType="cn.sdyingfeng.yfpark.module.bus.dal.dataobject.village.BuildRoomCountDO">
+        SELECT build_id AS buildId,
+        COUNT(*) AS roomCount
+        FROM village_room
+        WHERE deleted = 0
+        <if test="isUnreal !=null and isUnreal !=''">
+            and is_unreal=#{isUnreal}
+        </if>
+        AND build_id IN
+        <foreach collection="buildIds" item="buildId" open="(" separator="," close=")">
+            #{buildId}
+        </foreach>
+        GROUP BY build_id
+    </select>
+
+    <select id="selectStatsByVillageIds"
+            resultType="cn.sdyingfeng.yfpark.module.bus.dal.dataobject.village.VillageRoomStatsDO">
+        SELECT village_id AS villageId,
+        COALESCE(SUM(rental_area), 0) AS managementArea,
+        COALESCE(SUM(CASE WHEN invitation_status = 1 THEN build_area ELSE 0 END), 0) AS rentableArea,
+        COUNT(*) AS roomCount,
+        COALESCE(SUM(CASE WHEN invitation_status = 1 THEN 1 ELSE 0 END), 0) AS roomRentableCount
+        FROM village_room
+        WHERE deleted = 0
+        AND village_id IN
+        <foreach collection="villageIds" item="villageId" open="(" separator="," close=")">
+            #{villageId}
+        </foreach>
+        GROUP BY village_id
+    </select>
+</mapper>

@@ -1,0 +1,24 @@
+/*
+ * +----------------------------------------------------------------------
+ * | 萤丰智慧园区 -- 赋能园区发展，助力企业数字化转型。
+ * +----------------------------------------------------------------------
+ * | Copyright (c) 2021-2026 山东萤丰信息技术有限公司 All rights reserved.
+ * +----------------------------------------------------------------------
+ * | Author: YFPark Team (https://sdyingfeng.com)
+ * +----------------------------------------------------------------------
+ */
+
+package cn.sdyingfeng.yfpark.module.pay.controller.app.order.vo;
+
+import cn.sdyingfeng.yfpark.module.pay.controller.admin.order.vo.PayOrderSubmitReqVO;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import java.util.Map;
+
+@Schema(description = "用户 APP - 支付订单提交 Request VO")
+@Data
+public class AppPayOrderSubmitReqVO  extends PayOrderSubmitReqVO {
+}

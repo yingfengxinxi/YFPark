@@ -1,0 +1,7 @@
+cn.sdyingfeng.yfpark.framework.apilog.config.YFParkApiLogAutoConfiguration
+cn.sdyingfeng.yfpark.framework.jackson.config.YFParkJacksonAutoConfiguration
+cn.sdyingfeng.yfpark.framework.swagger.config.YFParkSwaggerAutoConfiguration
+cn.sdyingfeng.yfpark.framework.web.config.YFParkWebAutoConfiguration
+cn.sdyingfeng.yfpark.framework.xss.config.YFParkXssAutoConfiguration
+cn.sdyingfeng.yfpark.framework.banner.config.YFParkBannerAutoConfiguration
+cn.sdyingfeng.yfpark.framework.encrypt.config.YFParkApiEncryptAutoConfiguration

@@ -1,0 +1,3 @@
+cn.sdyingfeng.yfpark.framework.datasource.config.YFParkDataSourceAutoConfiguration
+cn.sdyingfeng.yfpark.framework.mybatis.config.YFParkMybatisAutoConfiguration
+cn.sdyingfeng.yfpark.framework.translate.config.YFParkTranslateAutoConfiguration
